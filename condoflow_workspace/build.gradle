@@ -1,0 +1,42 @@
+plugins {
+    id 'war'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Fornecidas pelo Tomcat (não entram no WAR)
+    providedCompile 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+    providedCompile 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:3.1.1'
+
+    // JSTL (entram no WAR)
+    implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.2'
+    implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1'
+
+    // Banco de dados e pool de conexões
+    implementation 'com.mysql:mysql-connector-j:26.7.0'
+    implementation 'com.zaxxer:HikariCP:7.1.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'   // acentos
+    options.release = 21         // bytecode compatível com o JDK 21 do Tomcat
+}
+
+tasks.register('deploy', Copy) {
+    group = 'Deployment'
+    description = 'Copia o WAR para a pasta webapps do Tomcat (CATALINA_HOME)'
+
+    def catalinaHome = System.getenv('CATALINA_HOME') ?: ''
+
+    from tasks.war.archiveFile
+    into "${catalinaHome}/webapps"
+
+    doFirst {
+        if (catalinaHome.isEmpty()) {
+            throw new GradleException('Variável de ambiente CATALINA_HOME não definida.')
+        }
+    }
+}
