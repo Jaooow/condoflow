@@ -3,6 +3,7 @@ package web.filtro;
 import java.io.IOException;
 import java.util.List;
 
+import web.Permissoes;
 import web.Sessao;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -13,10 +14,8 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import modelo.Usuario;
 
-/**
- * Barra o acesso de quem não está logado. Rotas públicas: /login e os arquivos estáticos (css, js, img).
- */
 @WebFilter("/*")
 public class AutenticacaoFilter implements Filter {
 
@@ -36,15 +35,21 @@ public class AutenticacaoFilter implements Filter {
             return;
         }
 
-        if (estaLogado(request)) {
-            // Páginas protegidas não ficam guardadas no cache do navegador
-            // (assim, "Voltar" depois do logout não mostra a página).
-            response.setHeader("Cache-Control", "no-store");
-            chain.doFilter(req, res);
+        Usuario usuario = usuarioLogado(request);
+        if (usuario == null) {
+            response.sendRedirect(request.getContextPath() + ROTA_LOGIN);
             return;
         }
 
-        response.sendRedirect(request.getContextPath() + ROTA_LOGIN);
+        if (!Permissoes.permitido(caminho, usuario.getPerfil())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+
+        // Páginas protegidas não ficam guardadas no cache do navegador
+        // (assim, "Voltar" depois do logout não mostra a página).
+        response.setHeader("Cache-Control", "no-store");
+        chain.doFilter(req, res);
     }
 
     private boolean ehPublico(String caminho) {
@@ -54,8 +59,8 @@ public class AutenticacaoFilter implements Filter {
         return PREFIXOS_PUBLICOS.stream().anyMatch(caminho::startsWith);
     }
 
-    private boolean estaLogado(HttpServletRequest request) {
+    private Usuario usuarioLogado(HttpServletRequest request) {
         HttpSession sessao = request.getSession(false); // não cria sessão nova
-        return sessao != null && sessao.getAttribute(Sessao.USUARIO_LOGADO) != null;
+        return sessao == null ? null : (Usuario) sessao.getAttribute(Sessao.USUARIO_LOGADO);
     }
 }

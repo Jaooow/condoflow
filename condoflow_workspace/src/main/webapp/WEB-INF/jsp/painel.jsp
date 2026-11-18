@@ -8,6 +8,7 @@
 	</head>
 	<body>
 	    <h1>Painel</h1>
+        <jsp:include page="/WEB-INF/jsp/layout/menu.jsp"/>
 	    <p>
 	        Olá, <c:out value="${sessionScope.usuarioLogado.nome}"/>
 	        (<c:out value="${sessionScope.usuarioLogado.perfil}"/>)

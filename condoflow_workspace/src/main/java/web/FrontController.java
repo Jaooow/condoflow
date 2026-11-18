@@ -2,31 +2,31 @@ package web;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import web.auth.LoginFormCommand;
-import web.auth.LoginCommand;
-import web.auth.LogoutCommand;
+import web.financeiro.FinanceiroRotas;
+import web.governanca.GovernancaRotas;
+import web.nucleo.NucleoRotas;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-
 @WebServlet(value = "/", loadOnStartup = 1)
 public class FrontController extends HttpServlet {
-	
-	private static final long serialVersionUID = 1L;
+
+    private static final long serialVersionUID = 1L;
 
     private final Map<String, Command> rotas = new HashMap<>();
 
     @Override
     public void init() throws ServletException {
-    	rotas.put("GET:/login", new LoginFormCommand());
-        rotas.put("POST:/login", new LoginCommand());
-        rotas.put("POST:/logout", new LogoutCommand());
-        rotas.put("GET:/painel", new Forward("/WEB-INF/jsp/painel.jsp"));
+        List<Rotas> modulos = List.of(new NucleoRotas(), new FinanceiroRotas(), new GovernancaRotas());
+        for (Rotas modulo : modulos) {
+            modulo.registrar(rotas);
+        }
     }
 
     @Override
@@ -37,7 +37,8 @@ public class FrontController extends HttpServlet {
         Command comando = rotas.get(chave);
 
         if (comando == null) {
-        	getServletContext().getNamedDispatcher("default").forward(request, response);
+            
+            getServletContext().getNamedDispatcher("default").forward(request, response);
             return;
         }
 
@@ -48,5 +49,4 @@ public class FrontController extends HttpServlet {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
-
 }
