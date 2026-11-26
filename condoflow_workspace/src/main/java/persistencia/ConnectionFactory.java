@@ -3,33 +3,35 @@ package persistencia;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
+import javax.sql.DataSource;
 
+/**
+ * Fábrica de conexões. O pool é configurado no Tomcat (META-INF/context.xml)
+ * e localizado aqui por JNDI.
+ */
 public class ConnectionFactory {
-	private static final String URL = "jdbc:mysql://localhost:3306/condoflow";
-    private static final String USUARIO = "condoflow";
-    private static final String SENHA = "condoflow123";
 
-    private static volatile HikariDataSource dataSource;
+    private static final String NOME_JNDI = "java:comp/env/jdbc/condoflow";
+
+    private static volatile DataSource dataSource;
 
     private ConnectionFactory() {
     }
 
-    /** Cria o pool, se ainda não existir. */
+    /** Localiza o DataSource por JNDI, se ainda não foi localizado. */
     public static synchronized void iniciar() {
         if (dataSource != null) {
             return;
         }
-        HikariConfig config = new HikariConfig();
-        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        config.setJdbcUrl(URL);
-        config.setUsername(USUARIO);
-        config.setPassword(SENHA);
-        config.setPoolName("condoflow-pool");
-        config.setMaximumPoolSize(10);
-        config.setMinimumIdle(2);
-        dataSource = new HikariDataSource(config);
+        try {
+            Context contexto = new InitialContext();
+            dataSource = (DataSource) contexto.lookup(NOME_JNDI);
+        } catch (NamingException e) {
+            throw new DataAccessException("DataSource JNDI não encontrado: " + NOME_JNDI, e);
+        }
     }
 
     /** Empresta uma conexão do pool. Quem chama deve fechá-la (try-with-resources). */
@@ -44,11 +46,8 @@ public class ConnectionFactory {
         }
     }
 
-    /** Fecha o pool. Será chamado quando a aplicação parar. */
+    /** O pool pertence ao Tomcat: aqui só soltamos a referência. */
     public static synchronized void encerrar() {
-        if (dataSource != null) {
-            dataSource.close();
-            dataSource = null;
-        }
+        dataSource = null;
     }
 }
