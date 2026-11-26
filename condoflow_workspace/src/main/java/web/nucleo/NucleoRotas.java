@@ -32,6 +32,7 @@ public class NucleoRotas implements Rotas {
         rotas.put("GET:/blocos/editar", new BlocoFormCommand());
         rotas.put("POST:/blocos/salvar", new BlocoSalvarCommand());
         rotas.put("POST:/blocos/excluir", new BlocoExcluirCommand());
+        //teste
         Permissoes.exigir("/blocos", Perfil.SINDICO);
     }
 }
