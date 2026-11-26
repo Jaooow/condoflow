@@ -29,8 +29,16 @@ public class BlocoDAO {
 
     /** Insere o bloco e preenche o id gerado pelo banco. */
     public void inserir(Bloco bloco) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection con = ConnectionFactory.getConnection()) {
+            inserir(con, bloco);
+        } catch (SQLException e) {
+            throw new DataAccessException("Erro ao inserir o bloco.", e);
+        }
+    }
+
+    /** Versão para uso em transação: usa a conexão recebida e NÃO a fecha. */
+    public void inserir(Connection con, Bloco bloco) {
+        try (PreparedStatement ps = con.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setInt(1, bloco.getCondominioId());
             ps.setString(2, bloco.getNome());
