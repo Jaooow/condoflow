@@ -14,6 +14,10 @@ import web.bloco.BlocoExcluirCommand;
 import web.bloco.BlocoFormCommand;
 import web.bloco.BlocoListarCommand;
 import web.bloco.BlocoSalvarCommand;
+import web.unidade.UnidadeExcluirCommand;
+import web.unidade.UnidadeFormCommand;
+import web.unidade.UnidadeListarCommand;
+import web.unidade.UnidadeSalvarCommand;
 
 /** Rotas do Módulo 1 (Núcleo). */
 public class NucleoRotas implements Rotas {
@@ -32,7 +36,15 @@ public class NucleoRotas implements Rotas {
         rotas.put("GET:/blocos/editar", new BlocoFormCommand());
         rotas.put("POST:/blocos/salvar", new BlocoSalvarCommand());
         rotas.put("POST:/blocos/excluir", new BlocoExcluirCommand());
-        //teste
         Permissoes.exigir("/blocos", Perfil.SINDICO);
+        
+        // Unidades (somente síndico)
+        rotas.put("GET:/unidades", new UnidadeListarCommand());
+        rotas.put("GET:/unidades/novo", new UnidadeFormCommand());
+        rotas.put("GET:/unidades/editar", new UnidadeFormCommand());
+        rotas.put("POST:/unidades/salvar", new UnidadeSalvarCommand());
+        rotas.put("POST:/unidades/excluir", new UnidadeExcluirCommand());
+        Permissoes.exigir("/unidades", Perfil.SINDICO);
+        
     }
 }
