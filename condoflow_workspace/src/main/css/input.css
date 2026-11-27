@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Componentes reutilizados em todas as telas (mantém as JSPs curtas) */
+@layer components {
+  .nav-titulo { @apply mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500; }
+  .nav-link   { @apply block rounded-md px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-white; }
+  .nav-ativo  { @apply block rounded-md bg-indigo-600 px-3 py-2 font-medium text-white; }
+
+  .cartao   { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .tabela-wrap { @apply overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm; }
+  .tabela   { @apply min-w-full divide-y divide-slate-200 text-sm; }
+  .tabela th { @apply bg-slate-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .tabela td { @apply whitespace-nowrap px-4 py-3 text-slate-700; }
+  .tabela tbody tr { @apply hover:bg-slate-50; }
+
+  .rotulo   { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .campo    { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200; }
+  .campo-erro { @apply mt-1 text-xs text-red-600; }
+
+  .btn          { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium shadow-sm transition; }
+  .btn-primario { @apply btn bg-indigo-600 text-white hover:bg-indigo-700; }
+  .btn-neutro   { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+  .btn-perigo   { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50; }
+  .link-acao    { @apply text-sm font-medium text-indigo-600 hover:text-indigo-800; }
+
+  .alerta-ok   { @apply mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800; }
+  .alerta-erro { @apply mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700; }
+
+  .selo { @apply inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .selo-verde { @apply selo bg-emerald-100 text-emerald-700; }
+  .selo-amarelo { @apply selo bg-amber-100 text-amber-700; }
+  .selo-vermelho { @apply selo bg-red-100 text-red-700; }
+  .selo-cinza { @apply selo bg-slate-100 text-slate-600; }
+}

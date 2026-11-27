@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import web.financeiro.FinanceiroRotas;
-import web.governanca.GovernancaRotas;
+import web.espacos.EspacosRotas;
 import web.nucleo.NucleoRotas;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -23,7 +23,7 @@ public class FrontController extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        List<Rotas> modulos = List.of(new NucleoRotas(), new FinanceiroRotas(), new GovernancaRotas());
+        List<Rotas> modulos = List.of(new NucleoRotas(), new FinanceiroRotas(), new EspacosRotas());
         for (Rotas modulo : modulos) {
             modulo.registrar(rotas);
         }

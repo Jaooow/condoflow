@@ -1,81 +1,76 @@
 package persistencia;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
 import modelo.Bloco;
 
+/**
+ * Acesso aos blocos. A aplicação não enxerga a tabela: lê pela view vw_bloco
+ * e grava pelas procedures sp_bloco_*.
+ */
 public class BlocoDAO {
 
-	private static final String SQL_INSERIR =
-            "INSERT INTO bloco (condominio_id, nome) VALUES (?, ?)";
-    private static final String SQL_ATUALIZAR =
-            "UPDATE bloco SET nome = ? WHERE id = ? AND condominio_id = ?";
-    private static final String SQL_EXCLUIR =
-            "DELETE FROM bloco WHERE id = ? AND condominio_id = ?";
+    private static final String CALL_INSERIR = "{call sp_bloco_incluir(?, ?, ?)}";
+    private static final String CALL_ATUALIZAR = "{call sp_bloco_atualizar(?, ?, ?)}";
+    private static final String CALL_EXCLUIR = "{call sp_bloco_excluir(?, ?)}";
     private static final String SQL_BUSCAR =
-            "SELECT id, condominio_id, nome FROM bloco WHERE id = ? AND condominio_id = ?";
+            "SELECT id, condominio_id, nome FROM vw_bloco WHERE id = ? AND condominio_id = ?";
     private static final String SQL_LISTAR =
-            "SELECT id, condominio_id, nome FROM bloco WHERE condominio_id = ? ORDER BY nome";
+            "SELECT id, condominio_id, nome FROM vw_bloco WHERE condominio_id = ? ORDER BY nome";
     private static final String SQL_EXISTE_NOME =
-            "SELECT COUNT(*) FROM bloco WHERE condominio_id = ? AND nome = ? AND id <> ?";
+            "SELECT COUNT(*) FROM vw_bloco WHERE condominio_id = ? AND nome = ? AND id <> ?";
     private static final String SQL_POSSUI_UNIDADES =
-            "SELECT COUNT(*) FROM unidade WHERE bloco_id = ?";
+            "SELECT COUNT(*) FROM vw_unidade WHERE bloco_id = ?";
 
     /** Insere o bloco e preenche o id gerado pelo banco. */
     public void inserir(Bloco bloco) {
         try (Connection con = ConnectionFactory.getConnection()) {
             inserir(con, bloco);
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao inserir o bloco.", e);
+            throw BancoErros.traduzir("Erro ao inserir o bloco.", e);
         }
     }
 
     /** Versão para uso em transação: usa a conexão recebida e NÃO a fecha. */
     public void inserir(Connection con, Bloco bloco) {
-        try (PreparedStatement ps = con.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setInt(1, bloco.getCondominioId());
-            ps.setString(2, bloco.getNome());
-            ps.executeUpdate();
-
-            try (ResultSet chaves = ps.getGeneratedKeys()) {
-                if (chaves.next()) {
-                    bloco.setId(chaves.getInt(1));
-                }
-            }
+        try (CallableStatement cs = con.prepareCall(CALL_INSERIR)) {
+            cs.setInt(1, bloco.getCondominioId());
+            cs.setString(2, bloco.getNome());
+            cs.registerOutParameter(3, Types.INTEGER);
+            cs.execute();
+            bloco.setId(cs.getInt(3));
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao inserir o bloco.", e);
+            throw BancoErros.traduzir("Erro ao inserir o bloco.", e);
         }
     }
 
     public void atualizar(Bloco bloco) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_ATUALIZAR)) {
-
-            ps.setString(1, bloco.getNome());
-            ps.setInt(2, bloco.getId());
-            ps.setInt(3, bloco.getCondominioId());
-            ps.executeUpdate();
+             CallableStatement cs = con.prepareCall(CALL_ATUALIZAR)) {
+            cs.setInt(1, bloco.getId());
+            cs.setInt(2, bloco.getCondominioId());
+            cs.setString(3, bloco.getNome());
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao atualizar o bloco.", e);
+            throw BancoErros.traduzir("Erro ao atualizar o bloco.", e);
         }
     }
 
     public void excluir(int id, int condominioId) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXCLUIR)) {
-
-            ps.setInt(1, id);
-            ps.setInt(2, condominioId);
-            ps.executeUpdate();
+             CallableStatement cs = con.prepareCall(CALL_EXCLUIR)) {
+            cs.setInt(1, id);
+            cs.setInt(2, condominioId);
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao excluir o bloco.", e);
+            throw BancoErros.traduzir("Erro ao excluir o bloco.", e);
         }
     }
 
@@ -113,33 +108,12 @@ public class BlocoDAO {
 
     /** Existe outro bloco (id diferente) com este nome no condomínio? */
     public boolean existeComNome(int condominioId, String nome, int idIgnorado) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXISTE_NOME)) {
-
-            ps.setInt(1, condominioId);
-            ps.setString(2, nome);
-            ps.setInt(3, idIgnorado);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar o nome do bloco.", e);
-        }
+        return Consulta.existe(SQL_EXISTE_NOME, "Erro ao verificar o nome do bloco.",
+                condominioId, nome, idIgnorado);
     }
 
     public boolean possuiUnidades(int blocoId) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_POSSUI_UNIDADES)) {
-
-            ps.setInt(1, blocoId);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar as unidades do bloco.", e);
-        }
+        return Consulta.existe(SQL_POSSUI_UNIDADES, "Erro ao verificar as unidades do bloco.", blocoId);
     }
 
     private Bloco mapear(ResultSet rs) throws SQLException {
@@ -149,5 +123,4 @@ public class BlocoDAO {
         bloco.setNome(rs.getString("nome"));
         return bloco;
     }
-
 }

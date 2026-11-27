@@ -1,70 +1,61 @@
 package persistencia;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
 import modelo.Perfil;
 import modelo.Usuario;
 
+/**
+ * Acesso aos usuários: leitura pelas views vw_usuario (sem o hash da senha) e vw_usuario_login
+ * (com o hash, só para o login); escrita pelas procedures sp_usuario_*.
+ */
 public class UsuarioDAO {
 
-    private static final String SQL_INSERIR =
-            "INSERT INTO usuario (condominio_id, nome, email, senha_hash, perfil, ativo) "
-            + "VALUES (?, ?, ?, ?, ?, ?)";
+    private static final String CALL_INSERIR = "{call sp_usuario_incluir(?, ?, ?, ?, ?, ?, ?)}";
+    // senha nula = mantém a senha atual (a procedure usa NVL)
+    private static final String CALL_ATUALIZAR = "{call sp_usuario_atualizar(?, ?, ?, ?, ?, ?, ?)}";
+    private static final String CALL_EXCLUIR = "{call sp_usuario_excluir(?, ?)}";
 
     // Único SELECT que traz o hash da senha: é o do login.
     private static final String SQL_BUSCAR_POR_EMAIL =
             "SELECT id, condominio_id, nome, email, senha_hash, perfil, ativo "
-            + "FROM usuario WHERE email = ?";
-
-    // senha_hash = COALESCE(?, senha_hash): se o parâmetro for NULL, mantém a senha atual.
-    private static final String SQL_ATUALIZAR =
-            "UPDATE usuario SET nome = ?, email = ?, perfil = ?, ativo = ?, "
-            + "senha_hash = COALESCE(?, senha_hash) WHERE id = ? AND condominio_id = ?";
-
-    private static final String SQL_EXCLUIR =
-            "DELETE FROM usuario WHERE id = ? AND condominio_id = ?";
+            + "FROM vw_usuario_login WHERE email = ?";
 
     // Nas consultas abaixo o hash vem sempre NULL.
     private static final String SQL_BUSCAR_POR_ID =
             "SELECT id, condominio_id, nome, email, NULL AS senha_hash, perfil, ativo "
-            + "FROM usuario WHERE id = ? AND condominio_id = ?";
-
+            + "FROM vw_usuario WHERE id = ? AND condominio_id = ?";
     private static final String SQL_LISTAR =
             "SELECT id, condominio_id, nome, email, NULL AS senha_hash, perfil, ativo "
-            + "FROM usuario WHERE condominio_id = ? ORDER BY nome";
-
+            + "FROM vw_usuario WHERE condominio_id = ? ORDER BY nome";
     private static final String SQL_EXISTE_EMAIL =
-            "SELECT COUNT(*) FROM usuario WHERE email = ? AND id <> ?";
-
+            "SELECT COUNT(*) FROM vw_usuario WHERE email = ? AND id <> ?";
     private static final String SQL_POSSUI_VINCULOS =
-            "SELECT COUNT(*) FROM unidade_morador WHERE usuario_id = ?";
+            "SELECT COUNT(*) FROM vw_morador_unidade WHERE usuario_id = ?";
 
     /** Insere o usuário e preenche o id gerado pelo banco. */
     public void inserir(Usuario usuario) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+             CallableStatement cs = con.prepareCall(CALL_INSERIR)) {
 
-            ps.setInt(1, usuario.getCondominioId());
-            ps.setString(2, usuario.getNome());
-            ps.setString(3, usuario.getEmail());
-            ps.setString(4, usuario.getSenhaHash());
-            ps.setString(5, usuario.getPerfil().name());
-            ps.setBoolean(6, usuario.isAtivo());
-            ps.executeUpdate();
-
-            try (ResultSet chaves = ps.getGeneratedKeys()) {
-                if (chaves.next()) {
-                    usuario.setId(chaves.getInt(1));
-                }
-            }
+            cs.setInt(1, usuario.getCondominioId());
+            cs.setString(2, usuario.getNome());
+            cs.setString(3, usuario.getEmail());
+            cs.setString(4, usuario.getSenhaHash());
+            cs.setString(5, usuario.getPerfil().name());
+            cs.setInt(6, usuario.isAtivo() ? 1 : 0);
+            cs.registerOutParameter(7, Types.INTEGER);
+            cs.execute();
+            usuario.setId(cs.getInt(7));
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao inserir o usuário.", e);
+            throw BancoErros.traduzir("Erro ao inserir o usuário.", e);
         }
     }
 
@@ -85,30 +76,30 @@ public class UsuarioDAO {
     /** Atualiza o usuário. Se senhaHash for null, a senha atual é mantida. */
     public void atualizar(Usuario usuario) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_ATUALIZAR)) {
+             CallableStatement cs = con.prepareCall(CALL_ATUALIZAR)) {
 
-            ps.setString(1, usuario.getNome());
-            ps.setString(2, usuario.getEmail());
-            ps.setString(3, usuario.getPerfil().name());
-            ps.setBoolean(4, usuario.isAtivo());
-            ps.setString(5, usuario.getSenhaHash());
-            ps.setInt(6, usuario.getId());
-            ps.setInt(7, usuario.getCondominioId());
-            ps.executeUpdate();
+            cs.setInt(1, usuario.getId());
+            cs.setInt(2, usuario.getCondominioId());
+            cs.setString(3, usuario.getNome());
+            cs.setString(4, usuario.getEmail());
+            cs.setString(5, usuario.getPerfil().name());
+            cs.setInt(6, usuario.isAtivo() ? 1 : 0);
+            cs.setString(7, usuario.getSenhaHash()); // null: mantém a senha
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao atualizar o usuário.", e);
+            throw BancoErros.traduzir("Erro ao atualizar o usuário.", e);
         }
     }
 
     public void excluir(int id, int condominioId) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXCLUIR)) {
+             CallableStatement cs = con.prepareCall(CALL_EXCLUIR)) {
 
-            ps.setInt(1, id);
-            ps.setInt(2, condominioId);
-            ps.executeUpdate();
+            cs.setInt(1, id);
+            cs.setInt(2, condominioId);
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao excluir o usuário.", e);
+            throw BancoErros.traduzir("Erro ao excluir o usuário.", e);
         }
     }
 
@@ -146,33 +137,12 @@ public class UsuarioDAO {
 
     /** Existe outro usuário (id diferente) com este e-mail? */
     public boolean existeEmail(String email, int idIgnorado) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXISTE_EMAIL)) {
-
-            ps.setString(1, email);
-            ps.setInt(2, idIgnorado);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar o e-mail.", e);
-        }
+        return Consulta.existe(SQL_EXISTE_EMAIL, "Erro ao verificar o e-mail.", email, idIgnorado);
     }
 
     /** O usuário está vinculado a alguma unidade? */
     public boolean possuiVinculos(int usuarioId) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_POSSUI_VINCULOS)) {
-
-            ps.setInt(1, usuarioId);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar os vínculos do usuário.", e);
-        }
+        return Consulta.existe(SQL_POSSUI_VINCULOS, "Erro ao verificar os vínculos do usuário.", usuarioId);
     }
 
     private Usuario mapear(ResultSet rs) throws SQLException {
@@ -183,7 +153,7 @@ public class UsuarioDAO {
         usuario.setEmail(rs.getString("email"));
         usuario.setSenhaHash(rs.getString("senha_hash"));
         usuario.setPerfil(Perfil.valueOf(rs.getString("perfil")));
-        usuario.setAtivo(rs.getBoolean("ativo"));
+        usuario.setAtivo(rs.getInt("ativo") != 0);
         return usuario;
     }
 }

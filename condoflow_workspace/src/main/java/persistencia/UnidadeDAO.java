@@ -1,80 +1,73 @@
 package persistencia;
 
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
 import modelo.Unidade;
 
+/** Acesso às unidades: leitura pela view vw_unidade, escrita pelas procedures sp_unidade_*. */
 public class UnidadeDAO {
 
-    private static final String SQL_INSERIR =
-            "INSERT INTO unidade (bloco_id, numero) VALUES (?, ?)";
-    private static final String SQL_ATUALIZAR =
-            "UPDATE unidade SET bloco_id = ?, numero = ? WHERE id = ?";
-    private static final String SQL_EXCLUIR =
-            "DELETE FROM unidade WHERE id = ?";
+    private static final String CALL_INSERIR = "{call sp_unidade_incluir(?, ?, ?)}";
+    private static final String CALL_ATUALIZAR = "{call sp_unidade_atualizar(?, ?, ?)}";
+    private static final String CALL_EXCLUIR = "{call sp_unidade_excluir(?)}";
+    // vw_unidade já traz o condominio_id (vem do JOIN com bloco, feito dentro da view)
     private static final String SQL_BUSCAR =
-            "SELECT u.id, u.bloco_id, u.numero, b.nome AS bloco_nome "
-            + "FROM unidade u JOIN bloco b ON b.id = u.bloco_id "
-            + "WHERE u.id = ? AND b.condominio_id = ?";
+            "SELECT id, bloco_id, numero, bloco_nome FROM vw_unidade WHERE id = ? AND condominio_id = ?";
     private static final String SQL_LISTAR =
-            "SELECT u.id, u.bloco_id, u.numero, b.nome AS bloco_nome "
-            + "FROM unidade u JOIN bloco b ON b.id = u.bloco_id "
-            + "WHERE b.condominio_id = ? ORDER BY b.nome, u.numero";
+            "SELECT id, bloco_id, numero, bloco_nome FROM vw_unidade "
+            + "WHERE condominio_id = ? ORDER BY bloco_nome, numero";
     private static final String SQL_EXISTE_NUMERO =
-            "SELECT COUNT(*) FROM unidade WHERE bloco_id = ? AND numero = ? AND id <> ?";
+            "SELECT COUNT(*) FROM vw_unidade WHERE bloco_id = ? AND numero = ? AND id <> ?";
     private static final String SQL_POSSUI_MORADORES =
-            "SELECT COUNT(*) FROM unidade_morador WHERE unidade_id = ?";
+            "SELECT COUNT(*) FROM vw_morador_unidade WHERE unidade_id = ?";
 
     /** Insere a unidade e preenche o id gerado pelo banco. */
     public void inserir(Unidade unidade) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_INSERIR, Statement.RETURN_GENERATED_KEYS)) {
+             CallableStatement cs = con.prepareCall(CALL_INSERIR)) {
 
-            ps.setInt(1, unidade.getBlocoId());
-            ps.setString(2, unidade.getNumero());
-            ps.executeUpdate();
-
-            try (ResultSet chaves = ps.getGeneratedKeys()) {
-                if (chaves.next()) {
-                    unidade.setId(chaves.getInt(1));
-                }
-            }
+            cs.setInt(1, unidade.getBlocoId());
+            cs.setString(2, unidade.getNumero());
+            cs.registerOutParameter(3, Types.INTEGER);
+            cs.execute();
+            unidade.setId(cs.getInt(3));
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao inserir a unidade.", e);
+            throw BancoErros.traduzir("Erro ao inserir a unidade.", e);
         }
     }
 
     public void atualizar(Unidade unidade) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_ATUALIZAR)) {
+             CallableStatement cs = con.prepareCall(CALL_ATUALIZAR)) {
 
-            ps.setInt(1, unidade.getBlocoId());
-            ps.setString(2, unidade.getNumero());
-            ps.setInt(3, unidade.getId());
-            ps.executeUpdate();
+            cs.setInt(1, unidade.getId());
+            cs.setInt(2, unidade.getBlocoId());
+            cs.setString(3, unidade.getNumero());
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao atualizar a unidade.", e);
+            throw BancoErros.traduzir("Erro ao atualizar a unidade.", e);
         }
     }
 
     public void excluir(int id) {
         try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXCLUIR)) {
+             CallableStatement cs = con.prepareCall(CALL_EXCLUIR)) {
 
-            ps.setInt(1, id);
-            ps.executeUpdate();
+            cs.setInt(1, id);
+            cs.execute();
         } catch (SQLException e) {
-            throw new DataAccessException("Erro ao excluir a unidade.", e);
+            throw BancoErros.traduzir("Erro ao excluir a unidade.", e);
         }
     }
 
-    /** Retorna a unidade se ela pertence ao condomínio informado, ou null. */
+    /** Retorna a unidade do condomínio informado, ou null se não existir. */
     public Unidade buscarPorId(int id, int condominioId) {
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(SQL_BUSCAR)) {
@@ -108,33 +101,12 @@ public class UnidadeDAO {
 
     /** Existe outra unidade (id diferente) com este número no bloco? */
     public boolean existeNumeroNoBloco(int blocoId, String numero, int idIgnorado) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_EXISTE_NUMERO)) {
-
-            ps.setInt(1, blocoId);
-            ps.setString(2, numero);
-            ps.setInt(3, idIgnorado);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar o número da unidade.", e);
-        }
+        return Consulta.existe(SQL_EXISTE_NUMERO, "Erro ao verificar o número da unidade.",
+                blocoId, numero, idIgnorado);
     }
 
     public boolean possuiMoradores(int unidadeId) {
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(SQL_POSSUI_MORADORES)) {
-
-            ps.setInt(1, unidadeId);
-            try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("Erro ao verificar os moradores da unidade.", e);
-        }
+        return Consulta.existe(SQL_POSSUI_MORADORES, "Erro ao verificar os moradores da unidade.", unidadeId);
     }
 
     private Unidade mapear(ResultSet rs) throws SQLException {
