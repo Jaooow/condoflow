@@ -13,6 +13,9 @@ import web.bloco.BlocoExcluirCommand;
 import web.bloco.BlocoFormCommand;
 import web.bloco.BlocoListarCommand;
 import web.bloco.BlocoSalvarCommand;
+import web.unidade.MoradorDesvincularCommand;
+import web.unidade.MoradorVincularCommand;
+import web.unidade.MoradoresListarCommand;
 import web.unidade.UnidadeExcluirCommand;
 import web.unidade.UnidadeFormCommand;
 import web.unidade.UnidadeListarCommand;
@@ -48,6 +51,10 @@ public class NucleoRotas implements Rotas {
         rotas.put("GET:/unidades/editar", new UnidadeFormCommand());
         rotas.put("POST:/unidades/salvar", new UnidadeSalvarCommand());
         rotas.put("POST:/unidades/excluir", new UnidadeExcluirCommand());
+        // vínculo morador <-> unidade (relacionamento N:M)
+        rotas.put("GET:/unidades/moradores", new MoradoresListarCommand());
+        rotas.put("POST:/unidades/moradores/vincular", new MoradorVincularCommand());
+        rotas.put("POST:/unidades/moradores/desvincular", new MoradorDesvincularCommand());
         Permissoes.exigir("/unidades", Perfil.SINDICO);
 
         // Usuários (somente síndico)
@@ -58,8 +65,15 @@ public class NucleoRotas implements Rotas {
         rotas.put("POST:/usuarios/excluir", new UsuarioExcluirCommand());
         Permissoes.exigir("/usuarios", Perfil.SINDICO);
 
+        // Dados do condomínio (somente síndico): endereço ligado ao município do IBGE
+        rotas.put("GET:/condominio", new CondominioFormCommand());
+        rotas.put("POST:/condominio/salvar", new CondominioSalvarCommand());
+        Permissoes.exigir("/condominio", Perfil.SINDICO);
+
         // API JSON (somente síndico)
         rotas.put("GET:/api/usuarios", new UsuarioApiCommand());
+        rotas.put("GET:/api/ibge/ufs", new IbgeApiCommand(IbgeApiCommand.UFS));
+        rotas.put("GET:/api/ibge/municipios", new IbgeApiCommand(IbgeApiCommand.MUNICIPIOS));
         Permissoes.exigir("/api", Perfil.SINDICO);
     }
 }

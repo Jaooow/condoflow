@@ -1,0 +1,8 @@
+{
+  "name": "condoflow-css",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i src/main/css/input.css -o src/main/webapp/css/app.css --minify"
+  },
+  "devDependencies": { "tailwindcss": "3.4.17" }
+}

@@ -16,7 +16,7 @@ dependencies {
     implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1'
 
     // Driver do banco
-    implementation 'com.mysql:mysql-connector-j:26.7.0'
+    implementation 'com.oracle.database.jdbc:ojdbc11:23.26.3.0.0'
     
 }
 
