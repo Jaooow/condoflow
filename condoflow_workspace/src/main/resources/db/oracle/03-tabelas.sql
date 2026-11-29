@@ -1,6 +1,4 @@
--- =============================================================================
 -- CondoFlow | 03 - Tabelas
--- =============================================================================
 
 -- Condomínio: o endereço fica ligado ao município do IBGE (FK para tab_municipio)
 CREATE TABLE condominio (

@@ -1,6 +1,4 @@
--- =============================================================================
 -- CondoFlow | 05 - Triggers (executar como CONDOFLOW)
--- =============================================================================
 
 -- TRIGGER 1 (auditoria): registra em log_auditoria toda mudança de status ou valor pago
 -- de uma cobrança (baixa, cancelamento): valor antigo, valor novo, usuário do banco e hora.

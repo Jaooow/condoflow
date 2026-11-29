@@ -1,6 +1,4 @@
--- =============================================================================
--- CondoFlow | 04 - Funções e Procedures PL/SQL (executar como CONDOFLOW)
---
+-- CondoFlow | 04 - Funções e Procedures PL/SQL
 -- Convenções:
 --   * As procedures NÃO fazem COMMIT: quem controla a transação é a aplicação Java
 --     (camada de serviço, com Transacao.iniciar/confirmar/desfazer). Exceção: sp_atualizar_painel
@@ -9,11 +7,8 @@
 --     converte esses erros em RegraNegocioException e mostra a mensagem ao usuário.
 --   * Faixas de erro:  -200xx condomínio/cadastros | -2004x cobrança | -2005x reserva
 --                      -2006x área comum | -2007x vínculo de morador
--- =============================================================================
 
--- ---------------------------------------------------------------------------
--- FUNÇÃO 1 (cálculo): valor da cobrança atualizado com multa de 2% + juros de 1% ao mês (pro rata dia)
--- ---------------------------------------------------------------------------
+-- FUNÇÃO 1 (calculo): valor da cobrança atualizado com multa de 2% + juros de 1% ao mês
 CREATE OR REPLACE FUNCTION fn_valor_atualizado (
     p_valor      IN NUMBER,
     p_vencimento IN DATE,
@@ -26,16 +21,14 @@ AS
 BEGIN
     v_dias := TRUNC(p_data_ref) - TRUNC(p_vencimento);
     IF v_dias <= 0 THEN
-        RETURN p_valor;                                   -- em dia: sem acréscimo
+        RETURN p_valor;  -- em dia: sem acréscimo
     END IF;
     RETURN ROUND(p_valor * (1 + c_multa + c_juros_mes * v_dias / 30), 2);
 END fn_valor_atualizado;
 /
 
--- ---------------------------------------------------------------------------
 -- FUNÇÃO 2 (validação): confere os dígitos verificadores de um CNPJ. Retorna 1 (válido) ou 0.
 -- CNPJ nulo é aceito (o campo é opcional).
--- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_cnpj_valido (p_cnpj IN VARCHAR2) RETURN NUMBER
 AS
     TYPE t_pesos IS VARRAY(13) OF NUMBER;
@@ -76,11 +69,9 @@ BEGIN
 END fn_cnpj_valido;
 /
 
--- ===========================================================================
 -- CADASTROS (a aplicação não acessa as tabelas: tudo passa por estas procedures)
--- ===========================================================================
 
--- ---- Condomínio -----------------------------------------------------------
+-- Condomínio 
 CREATE OR REPLACE PROCEDURE sp_condominio_atualizar (
     p_id           IN NUMBER,
     p_nome         IN VARCHAR2,
@@ -110,7 +101,7 @@ EXCEPTION
 END sp_condominio_atualizar;
 /
 
--- ---- Bloco ----------------------------------------------------------------
+-- Bloco 
 CREATE OR REPLACE PROCEDURE sp_bloco_incluir (
     p_condominio_id IN  NUMBER,
     p_nome          IN  VARCHAR2,
@@ -158,7 +149,7 @@ EXCEPTION
 END sp_bloco_excluir;
 /
 
--- ---- Unidade --------------------------------------------------------------
+-- Unidade 
 CREATE OR REPLACE PROCEDURE sp_unidade_incluir (
     p_bloco_id IN  NUMBER,
     p_numero   IN  VARCHAR2,
@@ -203,7 +194,7 @@ EXCEPTION
 END sp_unidade_excluir;
 /
 
--- ---- Usuário --------------------------------------------------------------
+-- Usuário 
 CREATE OR REPLACE PROCEDURE sp_usuario_incluir (
     p_condominio_id IN  NUMBER,
     p_nome          IN  VARCHAR2,
@@ -264,7 +255,7 @@ EXCEPTION
 END sp_usuario_excluir;
 /
 
--- ---- Vínculo morador <-> unidade (N:M) ------------------------------------
+-- Vínculo morador <-> unidade (N:M) 
 CREATE OR REPLACE PROCEDURE sp_vincular_morador (
     p_unidade_id    IN NUMBER,
     p_usuario_id    IN NUMBER,
@@ -311,9 +302,7 @@ BEGIN
 END sp_desvincular_morador;
 /
 
--- ===========================================================================
 -- COBRANÇAS
--- ===========================================================================
 
 -- PROCEDURE DE NEGÓCIO 1: gera a cobrança de condomínio do mês para TODAS as unidades do condomínio.
 -- É tudo-ou-nada (se der erro, a Java desfaz a transação). Unidades já cobradas no mês são puladas.
@@ -430,9 +419,7 @@ BEGIN
 END sp_atualizar_painel;
 /
 
--- ===========================================================================
 -- ÁREAS COMUNS E RESERVAS
--- ===========================================================================
 CREATE OR REPLACE PROCEDURE sp_area_incluir (
     p_condominio_id   IN  NUMBER,
     p_nome            IN  VARCHAR2,

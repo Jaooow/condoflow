@@ -1,7 +1,7 @@
--- CondoFlow | 06 - Views e view materializada (executar como CONDOFLOW)
+-- CondoFlow | 06 - Views e view materializada
 -- A aplicação lê dados SOMENTE por estas views (o usuário da aplicação não enxerga as tabelas).
 
--- ----- Geografia (IBGE) --------------------------------------------------
+-- Geografia (IBGE) 
 CREATE OR REPLACE VIEW vw_regiao AS
 SELECT id_regiao AS id, sigla_regiao AS sigla, nome FROM tab_regiao;
 
@@ -30,7 +30,7 @@ SELECT c.id,
   JOIN tab_uf u        ON u.id_uf = m.id_uf
   JOIN tab_regiao r    ON r.id_regiao = u.id_regiao;
 
--- ----- Cadastros ---------------------------------------------------------
+-- Cadastros 
 CREATE OR REPLACE VIEW vw_bloco AS
 SELECT id, condominio_id, nome FROM bloco;
 
@@ -59,7 +59,7 @@ CREATE OR REPLACE VIEW vw_area_comum AS
 SELECT id, condominio_id, nome, capacidade, taxa_uso, hora_abertura, hora_fechamento, ativa
   FROM area_comum;
 
--- ----- Financeiro --------------------------------------------------------
+-- Financeiro 
 -- VIEW GERENCIAL 2: cobranças com a unidade, a situação (VENCIDA calculada) e o valor atualizado
 CREATE OR REPLACE VIEW vw_cobranca AS
 SELECT c.id,
@@ -119,7 +119,7 @@ SELECT c.id AS condominio_id,
   LEFT JOIN vw_cobranca v ON v.condominio_id = c.id
  GROUP BY c.id, c.nome;
 
--- ----- Reservas ----------------------------------------------------------
+-- Reservas 
 -- VIEW GERENCIAL 5: reservas com área, unidade e quem reservou
 CREATE OR REPLACE VIEW vw_reserva AS
 SELECT r.id,
@@ -142,7 +142,7 @@ SELECT r.id,
   JOIN bloco b      ON b.id = u.bloco_id
   JOIN usuario us   ON us.id = r.usuario_id;
 
--- ----- VIEW MATERIALIZADA: inadimplência por UF/região (todas as cidades atendidas) -------------
+-- VIEW MATERIALIZADA: inadimplência por UF/região (todas as cidades atendidas) 
 -- Usada no dashboard para o síndico comparar o seu condomínio com a média da sua UF e região.
 -- Atualização sob demanda (sp_atualizar_painel). Todas as 27 UFs aparecem (LEFT JOIN), mesmo sem condomínio.
 CREATE MATERIALIZED VIEW mv_inadimplencia_uf

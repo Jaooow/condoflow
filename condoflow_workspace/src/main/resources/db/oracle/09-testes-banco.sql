@@ -1,8 +1,4 @@
--- =============================================================================
--- CondoFlow | 09 - Testes do banco (executar como CONDOFLOW; tudo termina em ROLLBACK)
--- Ative a saída:  SET SERVEROUTPUT ON   (SQL Developer: menu Exibir > Saída do SGBD)
--- Cada linha deve começar com OK. Se aparecer FALHOU, copie a linha e envie para análise.
--- =============================================================================
+-- CondoFlow | 09 - Testes do banco (tudo termina em ROLLBACK)
 SET SERVEROUTPUT ON
 
 DECLARE
@@ -119,8 +115,7 @@ SELECT COUNT(*) AS inadimplentes_demo FROM vw_inadimplencia_unidade
  WHERE condominio_id = (SELECT id FROM condominio WHERE cnpj = '11.222.333/0001-81');
 SELECT sigla_uf, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf ORDER BY pct_inadimplencia DESC FETCH FIRST 5 ROWS ONLY;
 
--- =============================================================================
--- TESTES DE SEGURANÇA (conecte com cada usuário e rode; o resultado esperado está ao lado)
+-- TESTES DE SEGURANÇA (cada usuario -> resposta do lado)
 --   cf_app      : SELECT * FROM condoflow.cobranca;          -> ORA-00942 (sem acesso às tabelas)
 --                 SELECT COUNT(*) FROM condoflow.vw_cobranca; -> funciona
 --                 DELETE FROM condoflow.cobranca;             -> ORA-00942
@@ -128,7 +123,6 @@ SELECT sigla_uf, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf OR
 --                 SELECT * FROM condoflow.vw_usuario_login;             -> ORA-00942 (sem senhas)
 --                 BEGIN condoflow.sp_baixar_cobranca(1,1,1,SYSDATE); END; -> ORA-06550/00942 (sem EXECUTE)
 --   cf_gestor   : SELECT COUNT(*) FROM condoflow.cobranca;    -> funciona (admin)
--- =============================================================================
 
 -- Desempenho: compare o plano com e sem índice (índice ix_cobranca_status_venc)
 -- EXPLAIN PLAN FOR SELECT * FROM cobranca WHERE status = 'ABERTA' AND vencimento < TRUNC(SYSDATE);

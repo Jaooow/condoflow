@@ -1,20 +1,17 @@
--- =============================================================================
--- CondoFlow | 08 - Carga de dados (executar como CONDOFLOW, depois de 03 a 07)
---
+-- CondoFlow | 08 - Carga de dados 
 --   1) Condomínio de demonstração (id 1, Araraquara) com os usuários de teste (senha: 123456)
 --   2) Massa de dados: +34 condomínios em capitais/cidades do IBGE de todas as 27 UFs, com
---      blocos, unidades, moradores, síndicos, ~63 mil cobranças (jan/2025 a nov/2026),
+--      blocos, unidades, moradores, síndicos,
 --      áreas comuns e reservas, tudo coerente (chaves e datas consistentes).
 --   Os dados geográficos (regiões, UFs, municípios) vêm de 02-ibge.sql (dados reais do IBGE).
 --   A semente do gerador aleatório é fixa: a carga é reproduzível.
--- =============================================================================
 
 BEGIN
     DBMS_RANDOM.SEED(42);
 END;
 /
 
--- ---- 1) Condomínio de demonstração ---------------------------------------
+-- 1) Condomínio de demonstração 
 INSERT INTO condominio (nome, cnpj, endereco, id_municipio)
 VALUES ('Edifício Torres do Sol', '11.222.333/0001-81', 'Avenida do Estado, nº 767', 3503208);
 
@@ -58,7 +55,7 @@ SELECT u.id, us.id, 'INQUILINO'
  WHERE b.nome = 'Bloco A' AND u.numero = '102'
    AND b.condominio_id = us.condominio_id;
 
--- ---- 2) Massa de dados ------------------------------------------------------
+-- 2) Massa de dados 
 -- 34 condomínios, um em cada cidade abaixo (códigos IBGE de capitais e polos regionais)
 INSERT INTO condominio (nome, endereco, id_municipio)
 SELECT DECODE(MOD(l.rn, 6), 0, 'Residencial Aurora', 1, 'Edifício Solar', 2, 'Condomínio Parque Verde',

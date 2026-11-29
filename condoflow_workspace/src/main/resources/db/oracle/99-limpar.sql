@@ -1,7 +1,4 @@
--- =============================================================================
--- CondoFlow | 99 - Apaga TUDO (executar como SYSTEM). Pare o Tomcat antes.
--- Depois, recomece por 01-usuarios-e-roles.sql.
--- =============================================================================
+-- CondoFlow | 99 - Apaga TUDO - Parar tomcat antes. -> System
 BEGIN
     FOR u IN (SELECT username FROM dba_users
                WHERE username IN ('CF_APP', 'CF_ANALISTA', 'CF_GESTOR', 'CONDOFLOW')) LOOP
@@ -12,3 +9,4 @@ BEGIN
     END LOOP;
 END;
 /
+

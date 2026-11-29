@@ -1,6 +1,8 @@
--- =============================================================================
 -- CondoFlow | 01 - Usuários e roles
--- =============================================================================
+-- Executar como SYSTEM conectado ao XEPDB1
+
+--ALTER SESSION SET CONTAINER = XEPDB1;
+
 
 BEGIN
     FOR u IN (SELECT username FROM dba_users
@@ -24,17 +26,19 @@ GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE,
 GRANT EXECUTE ON DBMS_MVIEW  TO condoflow;   -- refresh da view materializada
 GRANT EXECUTE ON DBMS_RANDOM TO condoflow;   -- gerador da massa de dados
 
--- Papéis (as permissões de objeto são concedidas em 06-seguranca.sql)
-CREATE ROLE cf_admin;       //acesso total aos objetos do CondoFlow
-CREATE ROLE cf_analista;     // apenas VIEWS gerenciais
-CREATE ROLE cf_operacional;  // VIEWS (leitura) + PROCEDURES (escrita)
+-- Papéis
+CREATE ROLE cf_admin;       -- acesso total aos objetos do CondoFlow
+CREATE ROLE cf_analista;     -- apenas VIEWS gerenciais
+CREATE ROLE cf_operacional;  -- VIEWS (leitura) + PROCEDURES (escrita)
 
 -- Usuários de cada perfil
 CREATE USER cf_app IDENTIFIED BY cfapp123;
-CREATE USER cf_analista IDENTIFIED BY cfanalista123;
+CREATE USER cf_analista IDENTIFIED BY cfranalista123;
 CREATE USER cf_gestor IDENTIFIED BY cfgestor123;
 
 GRANT CREATE SESSION TO cf_app, cf_analista, cf_gestor;
 GRANT cf_operacional TO cf_app;
 GRANT cf_analista    TO cf_analista;
 GRANT cf_admin       TO cf_gestor;
+
+

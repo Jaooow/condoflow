@@ -1,7 +1,7 @@
 -- bd IBGE
 -- criacao das tabelas
 
--- Exclusão das tabelas na ordem inversa de criação (evita erros de FK)
+-- Exclusão das tabelas na ordem inversa de criação
 DROP TABLE tab_municipio CASCADE CONSTRAINTS;
 DROP TABLE tab_uf CASCADE CONSTRAINTS;
 DROP TABLE tab_regiao CASCADE CONSTRAINTS;
