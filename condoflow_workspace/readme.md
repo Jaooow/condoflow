@@ -8,7 +8,7 @@ Pasta `src/main/resources/db/oracle/`, nesta ordem:
 
 | # | Script | Executar como | O que faz |
 |---|--------|---------------|-----------|
-| 01 | usuarios-e-roles | SYSTEM | usuários CONDOFLOW (dono), CF_APP (aplicação), CF_ANALISTA, CF_GESTOR; roles |
+| 01 | usuarios-e-roles | SYS (SYSDBA) | usuários CONDOFLOW (dono), CF_APP (aplicação), CF_LEITOR, CF_GESTOR; roles |
 | 02 | ibge | CONDOFLOW | base IBGE do professor (intacta) |
 | 03 | tabelas | CONDOFLOW | 9 tabelas novas (1:N e N:M), índices |
 | 04 | funcoes-procedures | CONDOFLOW | 2 funções + procedures (com EXCEPTION / RAISE_APPLICATION_ERROR) |

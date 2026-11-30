@@ -119,7 +119,7 @@ SELECT sigla_uf, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf OR
 --   cf_app      : SELECT * FROM condoflow.cobranca;          -> ORA-00942 (sem acesso às tabelas)
 --                 SELECT COUNT(*) FROM condoflow.vw_cobranca; -> funciona
 --                 DELETE FROM condoflow.cobranca;             -> ORA-00942
---   cf_analista : SELECT COUNT(*) FROM condoflow.vw_resumo_condominio;  -> funciona
+--   cf_leitor   : SELECT COUNT(*) FROM condoflow.vw_resumo_condominio;  -> funciona
 --                 SELECT * FROM condoflow.vw_usuario_login;             -> ORA-00942 (sem senhas)
 --                 BEGIN condoflow.sp_baixar_cobranca(1,1,1,SYSDATE); END; -> ORA-06550/00942 (sem EXECUTE)
 --   cf_gestor   : SELECT COUNT(*) FROM condoflow.cobranca;    -> funciona (admin)
