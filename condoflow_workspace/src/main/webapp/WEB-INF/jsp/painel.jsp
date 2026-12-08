@@ -30,6 +30,13 @@
             <p class="mt-1 text-sm text-slate-500">Blocos, unidades e vínculos com moradores.</p>
         </a>
     </c:if>
+    <c:if test="${perfil == 'ADMIN'}">
+        <a href="<c:url value='/admin/comparativo'/>" class="cartao block transition hover:border-indigo-300">
+            <p class="font-medium text-slate-900">Comparativo entre condomínios</p>
+            <p class="mt-1 text-sm text-slate-500">Inadimplência de todos os condomínios, por UF e região.</p>
+        </a>
+    </c:if>
+    <c:if test="${perfil != 'ADMIN'}">
     <a href="<c:url value='/reservas/nova'/>" class="cartao block transition hover:border-indigo-300">
         <p class="font-medium text-slate-900">Nova reserva</p>
         <p class="mt-1 text-sm text-slate-500">Reserve salão, churrasqueira ou quadra.</p>
@@ -38,6 +45,7 @@
         <p class="font-medium text-slate-900">Disponibilidade</p>
         <p class="mt-1 text-sm text-slate-500">Veja os horários livres de cada área.</p>
     </a>
+    </c:if>
 </div>
 
 <div class="cartao">

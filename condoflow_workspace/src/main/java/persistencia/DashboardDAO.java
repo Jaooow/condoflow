@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import dto.ComparativoDTO;
 import dto.DashboardDTO;
 
 /** Consultas do painel financeiro: views vw_resumo_condominio e vw_condominio_geografia e a MV mv_inadimplencia_uf. */
@@ -28,6 +29,13 @@ public class DashboardDAO {
     private static final String SQL_RANKING =
             "SELECT sigla_uf, uf_nome, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf "
             + "WHERE qtde_condominios > 0 ORDER BY pct_inadimplencia DESC FETCH FIRST 5 ROWS ONLY";
+    private static final String SQL_COMPARATIVO =
+            "SELECT nome, municipio, sigla_uf, regiao_nome, total_emitido, total_recebido, total_vencido, "
+            + "unidades_inadimplentes, pct_inadimplencia FROM vw_comparativo_condominios "
+            + "WHERE (? IS NULL OR sigla_uf = ?) ORDER BY pct_inadimplencia DESC, nome";
+    private static final String SQL_UFS =
+            "SELECT sigla_uf, uf_nome, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf "
+            + "WHERE qtde_condominios > 0 ORDER BY pct_inadimplencia DESC";
     private static final String CALL_ATUALIZAR = "{call sp_atualizar_painel}";
 
     /** Monta o DTO do painel; retorna null se o condomínio não existir. */
@@ -87,6 +95,42 @@ public class DashboardDAO {
             return dto;
         } catch (SQLException e) {
             throw new DataAccessException("Erro ao montar o painel financeiro.", e);
+        }
+    }
+
+    /** Comparativo do ADMIN: todos os condomínios (ou só os da UF informada) e todas as UFs. */
+    public ComparativoDTO comparativo(String uf) {
+        try (Connection con = ConnectionFactory.getConnection()) {
+            ComparativoDTO dto = new ComparativoDTO();
+
+            List<ComparativoDTO.LinhaCondominio> condominios = new ArrayList<>();
+            try (PreparedStatement ps = con.prepareStatement(SQL_COMPARATIVO)) {
+                ps.setString(1, uf);
+                ps.setString(2, uf);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        condominios.add(new ComparativoDTO.LinhaCondominio(rs.getString("nome"),
+                                rs.getString("municipio"), rs.getString("sigla_uf"), rs.getString("regiao_nome"),
+                                rs.getBigDecimal("total_emitido"), rs.getBigDecimal("total_recebido"),
+                                rs.getBigDecimal("total_vencido"), rs.getInt("unidades_inadimplentes"),
+                                rs.getBigDecimal("pct_inadimplencia")));
+                    }
+                }
+            }
+            dto.setCondominios(condominios);
+
+            List<DashboardDTO.LinhaUf> ufs = new ArrayList<>();
+            try (PreparedStatement ps = con.prepareStatement(SQL_UFS);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ufs.add(new DashboardDTO.LinhaUf(rs.getString("sigla_uf"), rs.getString("uf_nome"),
+                            rs.getInt("qtde_condominios"), rs.getBigDecimal("pct_inadimplencia")));
+                }
+            }
+            dto.setUfs(ufs);
+            return dto;
+        } catch (SQLException e) {
+            throw new DataAccessException("Erro ao montar o comparativo.", e);
         }
     }
 

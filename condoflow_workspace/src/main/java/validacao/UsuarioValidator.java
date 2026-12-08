@@ -38,11 +38,11 @@ public class UsuarioValidator {
     }
 
     private boolean perfilValido(String perfil) {
-        for (Perfil p : Perfil.values()) {
+        for (Perfil p : Perfil.doCondominio()) {
             if (p.name().equals(perfil)) {
                 return true;
             }
         }
         return false;
     }
-}
+}

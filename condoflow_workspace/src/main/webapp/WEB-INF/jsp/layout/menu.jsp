@@ -30,10 +30,19 @@
         </div>
     </c:if>
 
+    <c:if test="${perfil == 'ADMIN'}">
+        <div>
+            <p class="nav-titulo">Administração</p>
+            <a href="<c:url value='/admin/comparativo'/>" class="${fn:startsWith(rota, '/admin') ? 'nav-ativo' : 'nav-link'}">Comparativo</a>
+        </div>
+    </c:if>
+
+    <c:if test="${perfil != 'ADMIN'}">
     <div>
         <p class="nav-titulo">Espaços</p>
         <a href="<c:url value='/areas'/>" class="${fn:startsWith(rota, '/areas') ? 'nav-ativo' : 'nav-link'}">Áreas comuns</a>
         <a href="<c:url value='/reservas'/>" class="${rota == '/reservas' || rota == '/reservas/nova' ? 'nav-ativo' : 'nav-link'}">Reservas</a>
         <a href="<c:url value='/reservas/disponibilidade'/>" class="${fn:startsWith(rota, '/reservas/disponibilidade') ? 'nav-ativo' : 'nav-link'}">Disponibilidade</a>
     </div>
+    </c:if>
 </nav>

@@ -21,6 +21,7 @@ public class EspacosRotas implements Rotas {
         rotas.put("GET:/areas/editar", new AreaFormCommand());
         rotas.put("POST:/areas/salvar", new AreaSalvarCommand());
         rotas.put("POST:/areas/excluir", new AreaExcluirCommand());
+        Permissoes.exigir("/areas", Perfil.SINDICO, Perfil.CONSELHEIRO, Perfil.PORTEIRO, Perfil.MORADOR); // ADMIN não
         Permissoes.exigir("/areas/nova", Perfil.SINDICO);
         Permissoes.exigir("/areas/editar", Perfil.SINDICO);
         Permissoes.exigir("/areas/salvar", Perfil.SINDICO);
@@ -31,5 +32,6 @@ public class EspacosRotas implements Rotas {
         rotas.put("GET:/reservas/nova", new ReservaFormCommand());
         rotas.put("POST:/reservas/salvar", new ReservaSalvarCommand());
         rotas.put("POST:/reservas/cancelar", new ReservaCancelarCommand());
+        Permissoes.exigir("/reservas", Perfil.SINDICO, Perfil.CONSELHEIRO, Perfil.PORTEIRO, Perfil.MORADOR); // ADMIN não
     }
 }

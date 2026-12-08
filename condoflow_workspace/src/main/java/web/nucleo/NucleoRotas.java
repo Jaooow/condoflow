@@ -6,6 +6,7 @@ import modelo.Perfil;
 import web.Command;
 import web.Permissoes;
 import web.Rotas;
+import web.admin.ComparativoCommand;
 import web.auth.LoginCommand;
 import web.auth.LoginFormCommand;
 import web.auth.LogoutCommand;
@@ -75,5 +76,9 @@ public class NucleoRotas implements Rotas {
         rotas.put("GET:/api/ibge/ufs", new IbgeApiCommand(IbgeApiCommand.UFS));
         rotas.put("GET:/api/ibge/municipios", new IbgeApiCommand(IbgeApiCommand.MUNICIPIOS));
         Permissoes.exigir("/api", Perfil.SINDICO);
+
+        // Administrador do sistema (somente leitura): comparativo entre todos os condomínios
+        rotas.put("GET:/admin/comparativo", new ComparativoCommand());
+        Permissoes.exigir("/admin", Perfil.ADMIN);
     }
-}
+}
