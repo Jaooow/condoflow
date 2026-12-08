@@ -8,25 +8,25 @@
 <c:choose>
 <c:when test="${empty vinculos}"><div class="cartao mb-6 text-slate-500">Nenhum morador vinculado.</div></c:when>
 <c:otherwise>
-<div class="tabela-wrap mb-6"><table class="tabela">
-    <thead><tr><th>Nome</th><th>E-mail</th><th>Vínculo</th><th class="text-right">Ações</th></tr></thead>
-    <tbody>
-    <c:forEach var="v" items="${vinculos}">
-        <tr>
-            <td><c:out value="${v.usuarioNome}"/></td>
-            <td><c:out value="${v.usuarioEmail}"/></td>
-            <td><span class="selo-cinza"><c:out value="${v.tipo}"/></span></td>
-            <td class="text-right">
-                <form method="post" action="<c:url value='/unidades/moradores/desvincular'/>" class="inline" onsubmit="return confirm('Remover este vínculo?');">
-                    <input type="hidden" name="unidadeId" value="${unidade.id}">
-                    <input type="hidden" name="usuarioId" value="${v.usuarioId}">
-                    <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-800">Remover</button>
-                </form>
-            </td>
-        </tr>
-    </c:forEach>
-    </tbody>
-</table></div>
+	<div class="tabela-wrap mb-6"><table class="tabela">
+	    <thead><tr><th>Nome</th><th>E-mail</th><th>Vínculo</th><th class="text-right">Ações</th></tr></thead>
+	    <tbody>
+	    <c:forEach var="v" items="${vinculos}">
+	        <tr>
+	            <td><c:out value="${v.usuarioNome}"/></td>
+	            <td><c:out value="${v.usuarioEmail}"/></td>
+	            <td><span class="selo-cinza"><c:out value="${v.tipo}"/></span></td>
+	            <td class="text-right">
+	                <form method="post" action="<c:url value='/unidades/moradores/desvincular'/>" class="inline" onsubmit="return confirm('Remover este vínculo?');">
+	                    <input type="hidden" name="unidadeId" value="${unidade.id}">
+	                    <input type="hidden" name="usuarioId" value="${v.usuarioId}">
+	                    <button type="submit" class="text-sm font-medium text-red-600 hover:text-red-800">Remover</button>
+	                </form>
+	            </td>
+	        </tr>
+	    </c:forEach>
+	    </tbody>
+	</table></div>
 </c:otherwise>
 </c:choose>
 

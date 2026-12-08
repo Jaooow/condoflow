@@ -12,28 +12,28 @@
     </div>
 </c:when>
 <c:otherwise>
-<form method="post" action="<c:url value='/unidades/salvar'/>" novalidate class="cartao max-w-lg space-y-4">
-    <input type="hidden" name="id" value="${unidade.id}">
-    <div>
-        <label for="blocoId" class="rotulo">Bloco</label>
-        <select id="blocoId" name="blocoId" class="campo">
-            <option value="0">Selecione...</option>
-            <c:forEach var="b" items="${blocos}">
-                <option value="${b.id}" ${b.id == unidade.blocoId ? 'selected' : ''}><c:out value="${b.nome}"/></option>
-            </c:forEach>
-        </select>
-        <c:if test="${not empty erros.blocoId}"><p class="campo-erro"><c:out value="${erros.blocoId}"/></p></c:if>
-    </div>
-    <div>
-        <label for="numero" class="rotulo">Número</label>
-        <input type="text" id="numero" name="numero" maxlength="10" class="campo" value="<c:out value='${unidade.numero}'/>">
-        <c:if test="${not empty erros.numero}"><p class="campo-erro"><c:out value="${erros.numero}"/></p></c:if>
-    </div>
-    <div class="flex gap-3">
-        <button type="submit" class="btn-primario">Salvar</button>
-        <a href="<c:url value='/unidades'/>" class="btn-neutro">Cancelar</a>
-    </div>
-</form>
+	<form method="post" action="<c:url value='/unidades/salvar'/>" novalidate class="cartao max-w-lg space-y-4">
+	    <input type="hidden" name="id" value="${unidade.id}">
+	    <div>
+	        <label for="blocoId" class="rotulo">Bloco</label>
+	        <select id="blocoId" name="blocoId" class="campo">
+	            <option value="0">Selecione...</option>
+	            <c:forEach var="b" items="${blocos}">
+	                <option value="${b.id}" ${b.id == unidade.blocoId ? 'selected' : ''}><c:out value="${b.nome}"/></option>
+	            </c:forEach>
+	        </select>
+	        <c:if test="${not empty erros.blocoId}"><p class="campo-erro"><c:out value="${erros.blocoId}"/></p></c:if>
+	    </div>
+	    <div>
+	        <label for="numero" class="rotulo">Número</label>
+	        <input type="text" id="numero" name="numero" maxlength="10" class="campo" value="<c:out value='${unidade.numero}'/>">
+	        <c:if test="${not empty erros.numero}"><p class="campo-erro"><c:out value="${erros.numero}"/></p></c:if>
+	    </div>
+	    <div class="flex gap-3">
+	        <button type="submit" class="btn-primario">Salvar</button>
+	        <a href="<c:url value='/unidades'/>" class="btn-neutro">Cancelar</a>
+	    </div>
+	</form>
 </c:otherwise>
 </c:choose>
 <jsp:include page="/WEB-INF/jsp/layout/rodape.jsp"/>
