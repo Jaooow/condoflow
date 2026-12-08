@@ -58,7 +58,7 @@ public class UsuarioSalvarCommand implements Command {
         // Falhou: mostra o formulário de novo, com as mensagens (a senha nunca volta)
         request.setAttribute("erros", erros);
         request.setAttribute("usuario", usuario);
-        request.setAttribute("perfis", Perfil.values());
+        request.setAttribute("perfis", Perfil.doCondominio());
         request.getRequestDispatcher("/WEB-INF/jsp/usuario/form.jsp").forward(request, response);
     }
 
@@ -76,4 +76,4 @@ public class UsuarioSalvarCommand implements Command {
             return null;
         }
     }
-}
+}

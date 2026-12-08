@@ -33,7 +33,7 @@ public class UsuarioFormCommand implements Command {
         }
 
         request.setAttribute("usuario", usuario);
-        request.setAttribute("perfis", Perfil.values());
+        request.setAttribute("perfis", Perfil.doCondominio());
         request.getRequestDispatcher("/WEB-INF/jsp/usuario/form.jsp").forward(request, response);
     }
-}
+}

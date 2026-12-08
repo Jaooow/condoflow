@@ -124,6 +124,7 @@ SELECT sigla_uf, qtde_condominios, pct_inadimplencia FROM mv_inadimplencia_uf OR
 --                 BEGIN condoflow.sp_baixar_cobranca(1,1,1,SYSDATE); END; -> ORA-06550/00942 (sem EXECUTE)
 --   cf_gestor   : SELECT COUNT(*) FROM condoflow.cobranca;    -> funciona (admin)
 
+
 -- Desempenho: compare o plano com e sem índice (índice ix_cobranca_status_venc)
 -- EXPLAIN PLAN FOR SELECT * FROM cobranca WHERE status = 'ABERTA' AND vencimento < TRUNC(SYSDATE);
 -- SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);

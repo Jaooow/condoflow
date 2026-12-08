@@ -3,11 +3,6 @@
   Pool de conexões JNDI (Tomcat DBCP2) para o Oracle.
   A aplicação conecta com o usuário CF_APP, que NÃO tem acesso às tabelas: só lê as views (vw_*)
   e executa as procedures (sp_*). O dono dos objetos é o usuário CONDOFLOW (scripts em db/oracle).
-
-  ATENÇÃO ao nome do serviço na URL:
-    - Oracle XE 21c   -> XEPDB1
-    - Oracle Free 23ai -> FREEPDB1
-  (confira com: lsnrctl status  ou  SELECT name FROM v$pdbs;)
 -->
 <Context>
     <Resource name="jdbc/condoflow"

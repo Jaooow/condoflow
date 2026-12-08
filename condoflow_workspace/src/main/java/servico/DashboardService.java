@@ -1,5 +1,6 @@
 package servico;
 
+import dto.ComparativoDTO;
 import dto.DashboardDTO;
 import persistencia.DashboardDAO;
 
@@ -14,6 +15,11 @@ public class DashboardService {
             throw new RegraNegocioException("Condomínio não encontrado.");
         }
         return dto;
+    }
+
+    /** Comparativo entre todos os condomínios (perfil ADMIN); uf vazia = todas. */
+    public ComparativoDTO comparativo(String uf) {
+        return dashboardDAO.comparativo(uf == null || uf.isBlank() ? null : uf.trim().toUpperCase());
     }
 
     /** Atualiza a view materializada com o comparativo por UF/região. */
